@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Was here</title>
+  <meta name="description" content="Everyone who made it through their first pull request.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- One drawing of Kilroy, reused for every name. -->
+  <svg class="drawing" aria-hidden="true">
+    <filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.4"/>
+    </filter>
+    <symbol id="kilroy" viewBox="0 0 300 150">
+      <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <!-- the wall -->
+        <path d="M4 91 H48 M89 91 H135 M165 91 H211 M253 91 H296"/>
+        <!-- head -->
+        <path d="M106 89 C104 38 122 14 150 14 C178 14 196 38 194 89"/>
+        <path d="M143 15 C141 9 144 5 148 4 M153 14 C154 8 158 6 162 7"/>
+        <!-- nose -->
+        <path d="M138 68 C136 92 133 113 138 126 C143 137 157 137 162 126 C167 113 164 92 162 68"/>
+        <!-- fingers -->
+        <path d="M49 92 C47 79 60 79 60 90 V106 C60 114 49 114 49 106 Z M61 90 C61 77 74 77 74 90 V109 C74 117 61 117 61 109 Z M75 90 C75 78 88 78 88 91 V107 C88 115 75 115 75 107 Z"/>
+        <path d="M212 91 C212 78 225 78 225 90 V107 C225 115 212 115 212 107 Z M226 90 C226 77 239 77 239 90 V109 C239 117 226 117 226 109 Z M240 90 C240 79 253 79 251 92 V106 C251 114 240 114 240 106 Z"/>
+      </g>
+      <g fill="currentColor"><circle cx="133" cy="54" r="5"/><circle cx="167" cy="54" r="5"/></g>
+    </symbol>
+  </svg>
+
+  <main id="wall"></main>
+
+  <script>
+    const wall = document.getElementById("wall");
+
+    function kilroy(name) {
+      const mark = document.createElement("figure");
+      mark.innerHTML = '<svg aria-hidden="true"><use href="#kilroy"/></svg><figcaption></figcaption>';
+      mark.querySelector("figcaption").textContent = `${name} was here`;
+      return mark;
+    }
+
+    async function showNames() {
+      // "no-cache" asks for the newest names.json, so a new name shows up
+      // as soon as GitHub has published it.
+      const response = await fetch("names.json", { cache: "no-cache" });
+      if (!response.ok) throw new Error("names.json is missing.");
+      const names = JSON.parse(await response.text());
+      wall.replaceChildren(...names.map(kilroy));
+    }
+
+    showNames().catch((error) => {
+      const message = document.createElement("p");
+      message.textContent = error instanceof SyntaxError
+        ? `There is a typing mistake in names.json. Every name needs "quotes", and every name except the last needs a comma after it. (${error.message})`
+        : `The names could not be loaded. ${error.message}`;
+      wall.replaceChildren(message);
+    });
+  </script>
+</body>
+</html>
